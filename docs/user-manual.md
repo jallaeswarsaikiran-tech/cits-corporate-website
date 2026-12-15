@@ -9,10 +9,10 @@
 
 | Role | Email | Default Password | Authorized Modules |
 |---|---|---|---|
-| `SUPER_ADMIN` | `superadmin@cits-infratech.com` | `Admin@CITS2026!` | Full access to all modules + Admin Users & Roles |
-| `CONTENT_MANAGER` | `content@cits-infratech.com` | `Content@CITS2026!` | Dashboard Overview, Company Content, Services, Projects, Gallery, Press Releases, Clients & Partners |
-| `HR_MANAGER` | `hr@cits-infratech.com` | `Hr@CITS2026!` | Dashboard Overview, Job Openings, Candidate Applications & CV Downloads |
-| `ENQUIRY_MANAGER` | `enquiries@cits-infratech.com` | `Enquiry@CITS2026!` | Dashboard Overview, Client Enquiries Management |
+| `SUPER_ADMIN` | `superadmin@cits-infratech.com` |`eswar@2005`| Full access to all modules + Admin Users & Roles |
+| `CONTENT_MANAGER` | `content@cits-infratech.com` | `eswar@2005` | Dashboard Overview, Company Content, Services, Projects, Gallery, Press Releases, Clients & Partners |
+| `HR_MANAGER` | `hr@cits-infratech.com` | `eswar@2005` | Dashboard Overview, Job Openings, Candidate Applications & CV Downloads |
+| `ENQUIRY_MANAGER` | `enquiries@cits-infratech.com` | `eswar@2005` | Dashboard Overview, Client Enquiries Management |
 
 ---
 
