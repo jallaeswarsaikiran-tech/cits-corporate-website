@@ -1,0 +1,151 @@
+{
+  "info": {
+    "name": "CITS Corporate Website API",
+    "description": "Complete REST API collection for CITS – Cloud Infratech Solutions (Public, Auth, CMS, HR/CV Uploads, Enquiries, Admin Users).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "csrfToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "API Health Check",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Admin Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res?.data?.csrfToken) { pm.collectionVariables.set('csrfToken', res.data.csrfToken); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"superadmin@cits-infratech.com\",\n  \"password\": \"Admin@CITS2026!\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get Current Admin Profile",
+          "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" }
+        },
+        {
+          "name": "Refresh Session (Token Rotation)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res?.data?.csrfToken) { pm.collectionVariables.set('csrfToken', res.data.csrfToken); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-CSRF-Token", "value": "{{csrfToken}}" }],
+            "url": "{{baseUrl}}/auth/refresh"
+          }
+        },
+        {
+          "name": "Admin Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-CSRF-Token", "value": "{{csrfToken}}" }],
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public Endpoints",
+      "item": [
+        { "name": "Get All Content", "request": { "method": "GET", "url": "{{baseUrl}}/content" } },
+        { "name": "Get Content Section (home)", "request": { "method": "GET", "url": "{{baseUrl}}/content/home" } },
+        { "name": "List Services", "request": { "method": "GET", "url": "{{baseUrl}}/services" } },
+        { "name": "List Projects", "request": { "method": "GET", "url": "{{baseUrl}}/projects" } },
+        { "name": "List Gallery", "request": { "method": "GET", "url": "{{baseUrl}}/gallery" } },
+        { "name": "List Press Releases", "request": { "method": "GET", "url": "{{baseUrl}}/press-releases" } },
+        { "name": "List Open Jobs", "request": { "method": "GET", "url": "{{baseUrl}}/jobs" } },
+        { "name": "List Clients & Partners", "request": { "method": "GET", "url": "{{baseUrl}}/clients-partners" } },
+        {
+          "name": "Submit Candidate Application (Multipart CV)",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "fullName", "value": "Priya Nair", "type": "text" },
+                { "key": "email", "value": "priya@example.com", "type": "text" },
+                { "key": "phone", "value": "+91 98765 43210", "type": "text" },
+                { "key": "address", "value": "Bengaluru, India", "type": "text" },
+                { "key": "education", "value": "B.Tech CSE", "type": "text" },
+                { "key": "skills", "value": "React, Node.js, MySQL", "type": "text" },
+                { "key": "experienceStatus", "value": "FRESHER", "type": "text" },
+                { "key": "jobOpeningId", "value": "1", "type": "text" },
+                { "key": "resume", "type": "file", "src": "" }
+              ]
+            },
+            "url": "{{baseUrl}}/applications"
+          }
+        },
+        {
+          "name": "Track Application Status",
+          "request": { "method": "GET", "url": "{{baseUrl}}/applications/status/CITS-2026-XXXXXX" }
+        },
+        {
+          "name": "Submit Business Enquiry",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Anita Kapoor\",\n  \"email\": \"anita@enterprise.com\",\n  \"company\": \"NorthStar Systems\",\n  \"subject\": \"Managed Cloud Infrastructure\",\n  \"message\": \"Interested in a 24/7 SRE engagement for our production clusters.\"\n}"
+            },
+            "url": "{{baseUrl}}/enquiries"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Protected Endpoints",
+      "item": [
+        { "name": "Dashboard KPIs", "request": { "method": "GET", "url": "{{baseUrl}}/admin/dashboard" } },
+        { "name": "Admin List Content", "request": { "method": "GET", "url": "{{baseUrl}}/admin/content" } },
+        { "name": "Admin List Services", "request": { "method": "GET", "url": "{{baseUrl}}/admin/services" } },
+        { "name": "Admin List Projects", "request": { "method": "GET", "url": "{{baseUrl}}/admin/projects" } },
+        { "name": "Admin List Gallery", "request": { "method": "GET", "url": "{{baseUrl}}/admin/gallery" } },
+        { "name": "Admin List Press Releases", "request": { "method": "GET", "url": "{{baseUrl}}/admin/press-releases" } },
+        { "name": "Admin List Clients & Partners", "request": { "method": "GET", "url": "{{baseUrl}}/admin/clients-partners" } },
+        { "name": "Admin List Jobs", "request": { "method": "GET", "url": "{{baseUrl}}/admin/jobs" } },
+        { "name": "Admin List Candidate Applications", "request": { "method": "GET", "url": "{{baseUrl}}/admin/applications" } },
+        { "name": "Download Candidate Document", "request": { "method": "GET", "url": "{{baseUrl}}/admin/documents/1/download" } },
+        { "name": "Admin List Enquiries", "request": { "method": "GET", "url": "{{baseUrl}}/admin/enquiries" } },
+        { "name": "Admin List Users (SUPER_ADMIN)", "request": { "method": "GET", "url": "{{baseUrl}}/admin/users" } },
+        { "name": "Admin List Roles (SUPER_ADMIN)", "request": { "method": "GET", "url": "{{baseUrl}}/admin/roles" } }
+      ]
+    }
+  ]
+}

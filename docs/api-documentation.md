@@ -1,62 +1,53 @@
 # API Documentation – CITS Corporate Website
 
 Base URL (local development): `http://localhost:5000/api`
+Postman Collection: [cits-corporate-api.postman_collection.json](cits-corporate-api.postman_collection.json)
 
-## Standard Response Envelope
-
-Success:
+## Response Structure
 ```json
 {
   "success": true,
   "message": "Descriptive message",
   "data": {},
-  "meta": { "page": 1, "limit": 10, "total": 25 }
+  "meta": { "page": 1, "limit": 50, "total": 6 }
 }
 ```
 
-Error:
-```json
-{
-  "success": false,
-  "message": "Error summary",
-  "errors": [{ "field": "email", "message": "Valid email is required" }]
-}
-```
+## 1. Health & Authentication
+| Method | Endpoint | Access | Notes |
+|---|---|---|---|
+| `GET` | `/api/health` | Public | API status check |
+| `POST` | `/api/auth/login` | Public (Rate-limited) | Sets HttpOnly access/refresh cookies + CSRF cookie |
+| `POST` | `/api/auth/refresh` | Cookie + CSRF | Rotates refresh token with reuse detection |
+| `POST` | `/api/auth/logout` | Cookie + CSRF | Revokes refresh token & clears cookies |
+| `GET` | `/api/auth/me` | Authenticated Admin | Returns admin profile, roles, permissions |
 
-## Module Breakdown
+## 2. Public Endpoints
+| Method | Endpoint | Notes |
+|---|---|---|
+| `GET` | `/api/content` & `/api/content/:section` | Published `home`, `about`, `contact` CMS content |
+| `GET` | `/api/services` & `/api/services/:id` | Published services (supports `?search=`) |
+| `GET` | `/api/projects` & `/api/projects/:id` | Published projects (`?category=`, `?status=`, `?featured=`, `?search=`) |
+| `GET` | `/api/gallery` | Published gallery media (`?category=`) |
+| `GET` | `/api/media/gallery/:filename` | Safe read-only gallery image stream |
+| `GET` | `/api/press-releases` & `/api/press-releases/:id` | Published news & announcements |
+| `GET` | `/api/jobs` & `/api/jobs/:id` | Open career listings |
+| `POST` | `/api/applications` | Rate-limited multipart CV/document upload + candidate registration |
+| `GET` | `/api/applications/status/:reference` | Sanitized status check by `CITS-YYYY-XXXXXX` |
+| `GET` | `/api/clients-partners` | Published clients and strategic partners (`?type=`) |
+| `POST` | `/api/enquiries` | Rate-limited business enquiry submission |
 
-### 1. Health Check (Phase 1)
-- `GET /api/health` — Verify backend service availability.
-
-### 2. Authentication (Phase 4)
-- `POST /api/auth/login` — Authenticate admin, issue short-lived JWT access cookie + rotating HttpOnly refresh cookie + CSRF token.
-- `POST /api/auth/logout` — Revoke refresh token and clear cookies.
-- `POST /api/auth/refresh` — Rotate refresh token and issue new access token.
-- `GET /api/auth/me` — Return authenticated admin profile, roles, and permissions.
-
-### 3. Public Endpoints (Phase 3 / 6 / 7)
-- `GET /api/content` & `GET /api/content/:section` — Published corporate content blocks.
-- `GET /api/services` & `GET /api/services/:id` — Published IT services.
-- `GET /api/projects` & `GET /api/projects/:id` — Published portfolio projects (filterable by category/status).
-- `GET /api/gallery` — Published gallery media (filterable by category).
-- `GET /api/press-releases` & `GET /api/press-releases/:id` — Published news announcements.
-- `GET /api/jobs` & `GET /api/jobs/:id` — Open career listings.
-- `POST /api/applications` — Submit candidate application with multipart CV/document upload (`multipart/form-data`).
-- `GET /api/applications/status/:reference` — Check application status by generated reference number.
-- `GET /api/clients-partners` — Published clients and partners.
-- `POST /api/enquiries` — Submit business enquiry.
-
-### 4. Protected Admin Endpoints (Phase 4–7)
-All `/api/admin/*` routes require valid JWT authentication, CSRF validation on state-changing requests, and role/permission authorization:
-- `/api/admin/dashboard` — Aggregated counts and recent applications/enquiries (`ALL` admin roles scoped appropriately).
-- `/api/admin/content` — Manage `company_content` (`SUPER_ADMIN`, `CONTENT_MANAGER`).
-- `/api/admin/services` — CRUD & publish toggle (`SUPER_ADMIN`, `CONTENT_MANAGER`).
-- `/api/admin/projects` — CRUD & pipeline status (`SUPER_ADMIN`, `CONTENT_MANAGER`).
-- `/api/admin/gallery` — Upload/update/delete gallery items (`SUPER_ADMIN`, `CONTENT_MANAGER`).
-- `/api/admin/press-releases` — CRUD & publish (`SUPER_ADMIN`, `CONTENT_MANAGER`).
-- `/api/admin/clients-partners` — CRUD (`SUPER_ADMIN`, `CONTENT_MANAGER`).
-- `/api/admin/jobs` — CRUD & open/close (`SUPER_ADMIN`, `HR_MANAGER`).
-- `/api/admin/applications` — List, search, filter, status updates (`SUPER_ADMIN`, `HR_MANAGER`).
-- `/api/admin/documents/:id/download` — Authenticated secure CV/document stream (`SUPER_ADMIN`, `HR_MANAGER`).
-- `/api/admin/enquiries` — List, search, status updates, internal notes (`SUPER_ADMIN`, `ENQUIRY_MANAGER`).
-- `/api/admin/users` & `/api/admin/roles` — Create admins, assign roles/permissions, disable accounts (`SUPER_ADMIN`).
+## 3. Protected Admin Endpoints (JWT + CSRF + Role Guard)
+| Module | Endpoints | Allowed Roles |
+|---|---|---|
+| **Dashboard** | `GET /api/admin/dashboard` | Any authenticated admin |
+| **Content** | `GET /api/admin/content`, `PUT /api/admin/content/:section` | `SUPER_ADMIN`, `CONTENT_MANAGER` |
+| **Services** | `GET/POST /api/admin/services`, `PUT/DELETE /api/admin/services/:id`, `PATCH /api/admin/services/:id/publish` | `SUPER_ADMIN`, `CONTENT_MANAGER` |
+| **Projects** | `GET/POST /api/admin/projects`, `PUT/DELETE /api/admin/projects/:id`, `PATCH /api/admin/projects/:id/status` | `SUPER_ADMIN`, `CONTENT_MANAGER` |
+| **Gallery** | `GET/POST /api/admin/gallery`, `PUT/DELETE /api/admin/gallery/:id` | `SUPER_ADMIN`, `CONTENT_MANAGER` |
+| **Press Releases** | `GET/POST /api/admin/press-releases`, `PUT/DELETE /api/admin/press-releases/:id`, `PATCH /api/admin/press-releases/:id/publish` | `SUPER_ADMIN`, `CONTENT_MANAGER` |
+| **Partners** | `GET/POST /api/admin/clients-partners`, `PUT/DELETE /api/admin/clients-partners/:id` | `SUPER_ADMIN`, `CONTENT_MANAGER` |
+| **Jobs** | `GET/POST /api/admin/jobs`, `PUT/DELETE /api/admin/jobs/:id`, `PATCH /api/admin/jobs/:id/toggle` | `SUPER_ADMIN`, `HR_MANAGER` |
+| **Candidates** | `GET /api/admin/applications`, `GET /api/admin/applications/:id`, `PATCH /api/admin/applications/:id/status`, `GET /api/admin/documents/:id/download` | `SUPER_ADMIN`, `HR_MANAGER` |
+| **Enquiries** | `GET /api/admin/enquiries`, `GET/PATCH/DELETE /api/admin/enquiries/:id` | `SUPER_ADMIN`, `ENQUIRY_MANAGER` |
+| **Admin Users & Roles** | `GET/POST /api/admin/users`, `PATCH /api/admin/users/:id`, `GET /api/admin/roles`, `GET /api/admin/permissions`, `PUT /api/admin/roles/:id/permissions` | `SUPER_ADMIN` |
