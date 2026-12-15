@@ -1,0 +1,69 @@
+import api from './api.js';
+
+async function unwrap(promise) {
+  const res = await promise;
+  return res.data?.data ?? res.data;
+}
+
+export const adminService = {
+  getDashboard: () => unwrap(api.get('/admin/dashboard')),
+
+  // Content
+  getContent: () => unwrap(api.get('/admin/content')),
+  updateContent: (section, payload) => unwrap(api.put(`/admin/content/${section}`, payload)),
+
+  // Services
+  getServices: () => unwrap(api.get('/admin/services')),
+  createService: (payload) => unwrap(api.post('/admin/services', payload)),
+  updateService: (id, payload) => unwrap(api.put(`/admin/services/${id}`, payload)),
+  toggleServicePublish: (id, isPublished) =>
+    unwrap(api.patch(`/admin/services/${id}/publish`, { isPublished })),
+  deleteService: (id) => unwrap(api.delete(`/admin/services/${id}`)),
+
+  // Projects
+  getProjects: () => unwrap(api.get('/admin/projects')),
+  createProject: (payload) => unwrap(api.post('/admin/projects', payload)),
+  updateProject: (id, payload) => unwrap(api.put(`/admin/projects/${id}`, payload)),
+  updateProjectStatus: (id, pipelineStatus) =>
+    unwrap(api.patch(`/admin/projects/${id}/status`, { pipelineStatus })),
+  deleteProject: (id) => unwrap(api.delete(`/admin/projects/${id}`)),
+
+  // Gallery
+  getGallery: () => unwrap(api.get('/admin/gallery')),
+  createGalleryItem: (formData) =>
+    unwrap(
+      api.post('/admin/gallery', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+    ),
+  updateGalleryItem: (id, formData) =>
+    unwrap(
+      api.put(`/admin/gallery/${id}`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+    ),
+  deleteGalleryItem: (id) => unwrap(api.delete(`/admin/gallery/${id}`)),
+
+  // Press Releases
+  getPressReleases: () => unwrap(api.get('/admin/press-releases')),
+  createPressRelease: (payload) => unwrap(api.post('/admin/press-releases', payload)),
+  updatePressRelease: (id, payload) => unwrap(api.put(`/admin/press-releases/${id}`, payload)),
+  togglePressReleasePublish: (id, isPublished) =>
+    unwrap(api.patch(`/admin/press-releases/${id}/publish`, { isPublished })),
+  deletePressRelease: (id) => unwrap(api.delete(`/admin/press-releases/${id}`)),
+
+  // Clients & Partners
+  getClientsPartners: () => unwrap(api.get('/admin/clients-partners')),
+  createClientPartner: (payload) => unwrap(api.post('/admin/clients-partners', payload)),
+  updateClientPartner: (id, payload) => unwrap(api.put(`/admin/clients-partners/${id}`, payload)),
+  deleteClientPartner: (id) => unwrap(api.delete(`/admin/clients-partners/${id}`)),
+
+  // Admin Users & Roles
+  getAdminUsers: () => unwrap(api.get('/admin/users')),
+  createAdminUser: (payload) => unwrap(api.post('/admin/users', payload)),
+  updateAdminUser: (id, payload) => unwrap(api.patch(`/admin/users/${id}`, payload)),
+  getRoles: () => unwrap(api.get('/admin/roles')),
+  getPermissions: () => unwrap(api.get('/admin/permissions')),
+  updateRolePermissions: (roleId, permissions) =>
+    unwrap(api.put(`/admin/roles/${roleId}/permissions`, { permissions })),
+};

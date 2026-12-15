@@ -8,11 +8,16 @@ import healthRoutes from './routes/healthRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import publicRoutes from './routes/publicRoutes.js';
 import adminUserRoutes from './routes/adminUserRoutes.js';
+import adminCmsRoutes from './routes/adminCmsRoutes.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 
 const app = express();
 
-app.use(helmet());
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+  })
+);
 app.use(
   cors({
     origin: env.clientUrl,
@@ -27,6 +32,7 @@ app.use(morgan(env.nodeEnv === 'development' ? 'dev' : 'combined'));
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminUserRoutes);
+app.use('/api/admin', adminCmsRoutes);
 app.use('/api', publicRoutes);
 
 app.use(notFoundHandler);

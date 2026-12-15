@@ -17,17 +17,22 @@ import { authenticateAdmin, requireRoles } from '../middleware/authMiddleware.js
 import { verifyCsrf } from '../middleware/csrfMiddleware.js';
 
 const router = Router();
+const superAdminOnly = requireRoles('SUPER_ADMIN');
 
-router.use(authenticateAdmin);
-router.use(verifyCsrf);
-router.use(requireRoles('SUPER_ADMIN'));
+router.get('/users', authenticateAdmin, superAdminOnly, listAdmins);
+router.post('/users', authenticateAdmin, verifyCsrf, superAdminOnly, createAdminValidator, validateRequest, createAdmin);
+router.patch('/users/:id', authenticateAdmin, verifyCsrf, superAdminOnly, updateAdminValidator, validateRequest, updateAdmin);
 
-router.get('/users', listAdmins);
-router.post('/users', createAdminValidator, validateRequest, createAdmin);
-router.patch('/users/:id', updateAdminValidator, validateRequest, updateAdmin);
-
-router.get('/roles', listRoles);
-router.get('/permissions', listPermissions);
-router.put('/roles/:id/permissions', updateRolePermissionsValidator, validateRequest, updateRolePermissions);
+router.get('/roles', authenticateAdmin, superAdminOnly, listRoles);
+router.get('/permissions', authenticateAdmin, superAdminOnly, listPermissions);
+router.put(
+  '/roles/:id/permissions',
+  authenticateAdmin,
+  verifyCsrf,
+  superAdminOnly,
+  updateRolePermissionsValidator,
+  validateRequest,
+  updateRolePermissions
+);
 
 export default router;
