@@ -26,7 +26,7 @@ import ClientsPartnersManagementPage from '../pages/admin/ClientsPartnersManagem
 import AdminUsersManagementPage from '../pages/admin/AdminUsersManagementPage.jsx';
 import JobsManagementPage from '../pages/admin/JobsManagementPage.jsx';
 import CandidatesManagementPage from '../pages/admin/CandidatesManagementPage.jsx';
-import AdminModulePlaceholderPage from '../pages/admin/AdminModulePlaceholderPage.jsx';
+import EnquiriesManagementPage from '../pages/admin/EnquiriesManagementPage.jsx';
 
 export default function AppRoutes() {
   return (
@@ -69,16 +69,7 @@ export default function AppRoutes() {
               </Route>
 
               <Route element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ENQUIRY_MANAGER']} />}>
-                <Route
-                  path="enquiries"
-                  element={
-                    <AdminModulePlaceholderPage
-                      title="Client Enquiries Management"
-                      phase="Phase 7"
-                      description="Review client enquiries, update status, and record internal follow-up notes."
-                    />
-                  }
-                />
+                <Route path="enquiries" element={<EnquiriesManagementPage />} />
               </Route>
 
               <Route element={<ProtectedRoute allowedRoles={['SUPER_ADMIN']} />}>

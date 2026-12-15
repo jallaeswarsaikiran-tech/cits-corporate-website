@@ -84,4 +84,10 @@ export const adminService = {
     });
     return res.data;
   },
+
+  // Enquiries Management
+  getEnquiries: (params = {}) => unwrap(api.get('/admin/enquiries', { params })),
+  getEnquiryById: (id) => unwrap(api.get(`/admin/enquiries/${id}`)),
+  updateEnquiry: (id, payload) => unwrap(api.patch(`/admin/enquiries/${id}`, payload)),
+  deleteEnquiry: (id) => unwrap(api.delete(`/admin/enquiries/${id}`)),
 };

@@ -10,6 +10,7 @@ import publicRoutes from './routes/publicRoutes.js';
 import adminUserRoutes from './routes/adminUserRoutes.js';
 import adminCmsRoutes from './routes/adminCmsRoutes.js';
 import adminHrRoutes from './routes/adminHrRoutes.js';
+import adminEnquiryRoutes from './routes/adminEnquiryRoutes.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 
 const app = express();
@@ -34,6 +35,7 @@ app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminUserRoutes);
 app.use('/api/admin', adminHrRoutes);
+app.use('/api/admin', adminEnquiryRoutes);
 app.use('/api/admin', adminCmsRoutes);
 app.use('/api', publicRoutes);
 
