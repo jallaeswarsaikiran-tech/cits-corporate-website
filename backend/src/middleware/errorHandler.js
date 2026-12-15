@@ -9,14 +9,33 @@ export function notFoundHandler(req, res) {
 }
 
 export function errorHandler(err, req, res, _next) {
-  const statusCode = err.statusCode || 500;
+  let statusCode = err.statusCode || 500;
+  let message = err.message || 'Internal server error';
+  let errors = err.errors || undefined;
+
+  if (err.code === 'P2002') {
+    statusCode = 409;
+    message = 'A record with the provided unique value already exists.';
+  } else if (err.code === 'P2025') {
+    statusCode = 404;
+    message = 'Requested record was not found.';
+  } else if (err.code === 'P2003') {
+    statusCode = 400;
+    message = 'Invalid reference provided for related resource.';
+  } else if (err.name === 'MulterError') {
+    statusCode = 400;
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      message = 'Uploaded file exceeds the maximum allowed size.';
+    }
+  }
+
   const response = {
     success: false,
-    message: err.message || 'Internal server error',
+    message,
   };
 
-  if (err.errors) {
-    response.errors = err.errors;
+  if (errors) {
+    response.errors = errors;
   }
 
   if (process.env.NODE_ENV === 'development' && statusCode === 500) {

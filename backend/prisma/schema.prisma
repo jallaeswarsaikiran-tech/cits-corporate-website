@@ -1,0 +1,389 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserType {
+  ADMIN
+  CANDIDATE
+}
+
+enum ProjectPipelineStatus {
+  PLANNING
+  IN_PROGRESS
+  COMPLETED
+  ON_HOLD
+}
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERNSHIP
+}
+
+enum ExperienceStatus {
+  FRESHER
+  EXPERIENCED
+}
+
+enum ApplicationStatus {
+  PENDING
+  REVIEWING
+  SHORTLISTED
+  REJECTED
+  SELECTED
+}
+
+enum DocumentType {
+  RESUME
+  SUPPORTING
+}
+
+enum OrganizationType {
+  CLIENT
+  PARTNER
+}
+
+enum EnquiryStatus {
+  NEW
+  IN_PROGRESS
+  RESOLVED
+  ARCHIVED
+}
+
+enum RoleName {
+  SUPER_ADMIN
+  CONTENT_MANAGER
+  HR_MANAGER
+  ENQUIRY_MANAGER
+}
+
+model User {
+  id           Int                    @id @default(autoincrement())
+  email        String                 @unique @db.VarChar(191)
+  fullName     String                 @db.VarChar(150)
+  phone        String?                @db.VarChar(30)
+  userType     UserType               @default(CANDIDATE)
+  isActive     Boolean                @default(true)
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
+
+  adminUser    AdminUser?
+  applications CandidateApplication[]
+
+  @@index([userType])
+  @@map("users")
+}
+
+model AdminUser {
+  id               Int               @id @default(autoincrement())
+  userId           Int               @unique
+  passwordHash     String            @db.VarChar(255)
+  department       String?           @db.VarChar(100)
+  lastLoginAt      DateTime?
+  isDisabled       Boolean           @default(false)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roles            AdminUserRole[]
+  refreshTokens    RefreshToken[]
+  auditLogs        AuditLog[]
+  updatedContents  CompanyContent[]
+  pressReleases    PressRelease[]
+  assignedEnquiries Enquiry[]
+
+  @@index([isDisabled])
+  @@map("admin_users")
+}
+
+model Role {
+  id          Int              @id @default(autoincrement())
+  name        RoleName         @unique
+  description String?          @db.VarChar(255)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  adminUsers  AdminUserRole[]
+  permissions RolePermission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          Int              @id @default(autoincrement())
+  code        String           @unique @db.VarChar(100)
+  description String?          @db.VarChar(255)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  roles       RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       Int
+  permissionId Int
+  assignedAt   DateTime   @default(now())
+
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model AdminUserRole {
+  adminUserId Int
+  roleId      Int
+  assignedAt  DateTime  @default(now())
+
+  adminUser   AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  role        Role      @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([adminUserId, roleId])
+  @@map("admin_user_roles")
+}
+
+model RefreshToken {
+  id                Int       @id @default(autoincrement())
+  adminUserId       Int
+  tokenHash         String    @unique @db.VarChar(191)
+  expiresAt         DateTime
+  revokedAt         DateTime?
+  replacedByTokenId Int?
+  userAgent         String?   @db.VarChar(255)
+  ipAddress         String?   @db.VarChar(64)
+  createdAt         DateTime  @default(now())
+
+  adminUser         AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+
+  @@index([adminUserId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+model AuditLog {
+  id           Int        @id @default(autoincrement())
+  adminUserId  Int?
+  action       String     @db.VarChar(100)
+  resourceType String     @db.VarChar(100)
+  resourceId   String?    @db.VarChar(100)
+  details      Json?
+  ipAddress    String?    @db.VarChar(64)
+  createdAt    DateTime   @default(now())
+
+  adminUser    AdminUser? @relation(fields: [adminUserId], references: [id], onDelete: SetNull)
+
+  @@index([adminUserId])
+  @@index([resourceType, createdAt])
+  @@map("audit_logs")
+}
+
+model CompanyContent {
+  id          Int        @id @default(autoincrement())
+  sectionKey  String     @unique @db.VarChar(100)
+  title       String     @db.VarChar(255)
+  subtitle    String?    @db.Text
+  body        String?    @db.LongText
+  metadata    Json?
+  isPublished Boolean    @default(true)
+  updatedById Int?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  updatedBy   AdminUser? @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@index([isPublished])
+  @@map("company_content")
+}
+
+model Service {
+  id               Int      @id @default(autoincrement())
+  title            String   @db.VarChar(180)
+  slug             String   @unique @db.VarChar(191)
+  shortDescription String   @db.Text
+  fullDescription  String?  @db.LongText
+  iconName         String   @default("cloud") @db.VarChar(60)
+  imageUrl         String?  @db.VarChar(500)
+  technologies     Json
+  displayOrder     Int      @default(0)
+  isPublished      Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([isPublished, displayOrder])
+  @@map("services")
+}
+
+model Project {
+  id             Int                   @id @default(autoincrement())
+  title          String                @db.VarChar(200)
+  slug           String                @unique @db.VarChar(191)
+  category       String                @db.VarChar(100)
+  description    String                @db.LongText
+  clientName     String?               @db.VarChar(180)
+  imageUrl       String?               @db.VarChar(500)
+  technologies   Json
+  pipelineStatus ProjectPipelineStatus @default(PLANNING)
+  isFeatured     Boolean               @default(false)
+  isPublished    Boolean               @default(true)
+  completedAt    DateTime?
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  @@index([category])
+  @@index([pipelineStatus])
+  @@index([isPublished, isFeatured])
+  @@map("projects")
+}
+
+model GalleryItem {
+  id           Int      @id @default(autoincrement())
+  title        String   @db.VarChar(200)
+  category     String   @db.VarChar(100)
+  caption      String?  @db.Text
+  imageUrl     String?  @db.VarChar(500)
+  altText      String?  @db.VarChar(255)
+  displayOrder Int      @default(0)
+  isPublished  Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([category, isPublished])
+  @@index([displayOrder])
+  @@map("gallery")
+}
+
+model PressRelease {
+  id            Int        @id @default(autoincrement())
+  title         String     @db.VarChar(255)
+  slug          String     @unique @db.VarChar(191)
+  summary       String     @db.Text
+  content       String     @db.LongText
+  featuredImage String?    @db.VarChar(500)
+  publishedAt   DateTime?
+  isPublished   Boolean    @default(true)
+  authorId      Int?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  author        AdminUser? @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([isPublished, publishedAt])
+  @@map("press_releases")
+}
+
+model JobOpening {
+  id               Int                    @id @default(autoincrement())
+  title            String                 @db.VarChar(200)
+  slug             String                 @unique @db.VarChar(191)
+  department       String                 @db.VarChar(120)
+  location         String                 @db.VarChar(150)
+  employmentType   EmploymentType         @default(FULL_TIME)
+  experienceLevel  String?                @db.VarChar(100)
+  description      String                 @db.LongText
+  requirements     Json
+  responsibilities Json
+  isOpen           Boolean                @default(true)
+  closingDate      DateTime?
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+
+  applications     CandidateApplication[]
+
+  @@index([isOpen, department])
+  @@map("job_openings")
+}
+
+model CandidateApplication {
+  id                Int                 @id @default(autoincrement())
+  referenceNumber   String              @unique @db.VarChar(50)
+  jobOpeningId      Int
+  userId            Int?
+  fullName          String              @db.VarChar(150)
+  email             String              @db.VarChar(191)
+  phone             String              @db.VarChar(30)
+  address           String              @db.Text
+  education         String              @db.VarChar(255)
+  skills            Json
+  experienceStatus  ExperienceStatus    @default(FRESHER)
+  yearsOfExperience Decimal?            @db.Decimal(4, 1)
+  coverLetter       String?             @db.LongText
+  status            ApplicationStatus   @default(PENDING)
+  reviewerNotes     String?             @db.Text
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  jobOpening        JobOpening          @relation(fields: [jobOpeningId], references: [id], onDelete: Restrict)
+  user              User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
+  documents         CandidateDocument[]
+
+  @@unique([jobOpeningId, email])
+  @@index([status])
+  @@index([email])
+  @@index([createdAt])
+  @@map("candidate_applications")
+}
+
+model CandidateDocument {
+  id             Int                  @id @default(autoincrement())
+  applicationId  Int
+  documentType   DocumentType         @default(RESUME)
+  originalName   String               @db.VarChar(255)
+  storedFilename String               @unique @db.VarChar(191)
+  storagePath    String               @db.VarChar(500)
+  mimeType       String               @db.VarChar(120)
+  sizeBytes      Int
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  application    CandidateApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId])
+  @@map("candidate_documents")
+}
+
+model ClientPartner {
+  id           Int              @id @default(autoincrement())
+  name         String           @db.VarChar(200)
+  type         OrganizationType @default(CLIENT)
+  category     String           @db.VarChar(120)
+  logoUrl      String?          @db.VarChar(500)
+  description  String           @db.Text
+  websiteUrl   String?          @db.VarChar(500)
+  displayOrder Int              @default(0)
+  isPublished  Boolean          @default(true)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@index([type, isPublished, displayOrder])
+  @@map("clients_partners")
+}
+
+model Enquiry {
+  id           Int           @id @default(autoincrement())
+  fullName     String        @db.VarChar(150)
+  email        String        @db.VarChar(191)
+  phone        String?       @db.VarChar(30)
+  company      String?       @db.VarChar(180)
+  subject      String        @db.VarChar(255)
+  message      String        @db.LongText
+  status       EnquiryStatus @default(NEW)
+  internalNotes String?      @db.Text
+  assignedToId Int?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  assignedTo   AdminUser?    @relation(fields: [assignedToId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([email])
+  @@map("enquiries")
+}

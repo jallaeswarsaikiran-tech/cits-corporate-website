@@ -1,59 +1,37 @@
-import api from '../services/api.js';
-import { PHASE2_PREVIEW } from '../utils/phase2PreviewData.js';
+import api from './api.js';
 
-/**
- * Calls real backend REST endpoints first; only falls back to PHASE2_PREVIEW
- * if the Phase 3 backend route is not yet implemented (HTTP 404 or connection refused).
- */
-async function fetchWithPhase2Fallback(requestFn, fallbackData) {
-  try {
-    const response = await requestFn();
-    return { data: response.data?.data ?? response.data, isPreview: false };
-  } catch (error) {
-    const status = error?.response?.status;
-    if (!error?.response || status === 404) {
-      return { data: fallbackData, isPreview: true };
-    }
-    throw error;
-  }
+async function unwrap(requestPromise) {
+  const response = await requestPromise;
+  return {
+    data: response.data?.data ?? response.data,
+    meta: response.data?.meta,
+  };
 }
 
 export const publicService = {
-  getContentSection: (section) =>
-    fetchWithPhase2Fallback(
-      () => api.get(`/content/${section}`),
-      PHASE2_PREVIEW.content[section] || null
-    ),
+  getContentSection: (section) => unwrap(api.get(`/content/${section}`)),
 
-  getAllContent: () =>
-    fetchWithPhase2Fallback(() => api.get('/content'), PHASE2_PREVIEW.content),
+  getAllContent: () => unwrap(api.get('/content')),
 
-  getServices: () =>
-    fetchWithPhase2Fallback(() => api.get('/services'), PHASE2_PREVIEW.services),
+  getServices: (params = {}) => unwrap(api.get('/services', { params })),
 
-  getProjects: (params = {}) =>
-    fetchWithPhase2Fallback(() => api.get('/projects', { params }), PHASE2_PREVIEW.projects),
+  getServiceById: (id) => unwrap(api.get(`/services/${id}`)),
 
-  getGallery: (params = {}) =>
-    fetchWithPhase2Fallback(() => api.get('/gallery', { params }), PHASE2_PREVIEW.gallery),
+  getProjects: (params = {}) => unwrap(api.get('/projects', { params })),
 
-  getPressReleases: () =>
-    fetchWithPhase2Fallback(() => api.get('/press-releases'), PHASE2_PREVIEW.pressReleases),
+  getProjectById: (id) => unwrap(api.get(`/projects/${id}`)),
 
-  getPressReleaseById: (id) =>
-    fetchWithPhase2Fallback(
-      () => api.get(`/press-releases/${id}`),
-      PHASE2_PREVIEW.pressReleases.find((item) => String(item.id) === String(id)) || null
-    ),
+  getGallery: (params = {}) => unwrap(api.get('/gallery', { params })),
 
-  getJobs: () =>
-    fetchWithPhase2Fallback(() => api.get('/jobs'), PHASE2_PREVIEW.jobs),
+  getPressReleases: (params = {}) => unwrap(api.get('/press-releases', { params })),
 
-  getClientsPartners: () =>
-    fetchWithPhase2Fallback(
-      () => api.get('/clients-partners'),
-      PHASE2_PREVIEW.clientsPartners
-    ),
+  getPressReleaseById: (id) => unwrap(api.get(`/press-releases/${id}`)),
+
+  getJobs: (params = {}) => unwrap(api.get('/jobs', { params })),
+
+  getJobById: (id) => unwrap(api.get(`/jobs/${id}`)),
+
+  getClientsPartners: (params = {}) => unwrap(api.get('/clients-partners', { params })),
 
   submitApplication: (formData) =>
     api.post('/applications', formData, {
