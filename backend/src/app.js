@@ -5,7 +5,9 @@ import cookieParser from 'cookie-parser';
 import morgan from 'morgan';
 import env from './config/env.js';
 import healthRoutes from './routes/healthRoutes.js';
+import authRoutes from './routes/authRoutes.js';
 import publicRoutes from './routes/publicRoutes.js';
+import adminUserRoutes from './routes/adminUserRoutes.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 
 const app = express();
@@ -23,6 +25,8 @@ app.use(cookieParser());
 app.use(morgan(env.nodeEnv === 'development' ? 'dev' : 'combined'));
 
 app.use('/api/health', healthRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/admin', adminUserRoutes);
 app.use('/api', publicRoutes);
 
 app.use(notFoundHandler);
