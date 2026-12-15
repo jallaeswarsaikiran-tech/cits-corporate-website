@@ -66,4 +66,22 @@ export const adminService = {
   getPermissions: () => unwrap(api.get('/admin/permissions')),
   updateRolePermissions: (roleId, permissions) =>
     unwrap(api.put(`/admin/roles/${roleId}/permissions`, { permissions })),
+
+  // HR: Jobs & Candidate Applications
+  getJobs: () => unwrap(api.get('/admin/jobs')),
+  createJob: (payload) => unwrap(api.post('/admin/jobs', payload)),
+  updateJob: (id, payload) => unwrap(api.put(`/admin/jobs/${id}`, payload)),
+  toggleJobOpen: (id, isOpen) => unwrap(api.patch(`/admin/jobs/${id}/toggle`, { isOpen })),
+  deleteJob: (id) => unwrap(api.delete(`/admin/jobs/${id}`)),
+
+  getApplications: (params = {}) => unwrap(api.get('/admin/applications', { params })),
+  getApplicationById: (id) => unwrap(api.get(`/admin/applications/${id}`)),
+  updateApplicationStatus: (id, payload) =>
+    unwrap(api.patch(`/admin/applications/${id}/status`, payload)),
+  downloadDocumentBlob: async (docId) => {
+    const res = await api.get(`/admin/documents/${docId}/download`, {
+      responseType: 'blob',
+    });
+    return res.data;
+  },
 };

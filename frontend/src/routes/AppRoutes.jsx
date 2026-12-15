@@ -24,6 +24,8 @@ import GalleryManagementPage from '../pages/admin/GalleryManagementPage.jsx';
 import PressReleasesManagementPage from '../pages/admin/PressReleasesManagementPage.jsx';
 import ClientsPartnersManagementPage from '../pages/admin/ClientsPartnersManagementPage.jsx';
 import AdminUsersManagementPage from '../pages/admin/AdminUsersManagementPage.jsx';
+import JobsManagementPage from '../pages/admin/JobsManagementPage.jsx';
+import CandidatesManagementPage from '../pages/admin/CandidatesManagementPage.jsx';
 import AdminModulePlaceholderPage from '../pages/admin/AdminModulePlaceholderPage.jsx';
 
 export default function AppRoutes() {
@@ -62,26 +64,8 @@ export default function AppRoutes() {
               </Route>
 
               <Route element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'HR_MANAGER']} />}>
-                <Route
-                  path="jobs"
-                  element={
-                    <AdminModulePlaceholderPage
-                      title="Job Openings Management"
-                      phase="Phase 6"
-                      description="Create, edit, open, and close career openings."
-                    />
-                  }
-                />
-                <Route
-                  path="candidates"
-                  element={
-                    <AdminModulePlaceholderPage
-                      title="Candidate Applications & CV Review"
-                      phase="Phase 6"
-                      description="Inspect applications, download uploaded CVs securely, and update hiring statuses."
-                    />
-                  }
-                />
+                <Route path="jobs" element={<JobsManagementPage />} />
+                <Route path="candidates" element={<CandidatesManagementPage />} />
               </Route>
 
               <Route element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ENQUIRY_MANAGER']} />}>

@@ -17,9 +17,11 @@ import {
   submitEnquiry,
 } from '../controllers/publicController.js';
 import { createEnquiryValidator } from '../validators/enquiryValidator.js';
+import { candidateApplicationValidator } from '../validators/hrValidator.js';
+import { submitApplication, trackApplicationStatus } from '../controllers/hrController.js';
 import validateRequest from '../middleware/validateRequest.js';
 import { publicSubmitLimiter } from '../middleware/rateLimiters.js';
-import { GALLERY_UPLOAD_DIR } from '../config/upload.js';
+import { candidateUpload, GALLERY_UPLOAD_DIR } from '../config/upload.js';
 
 const router = Router();
 
@@ -50,6 +52,18 @@ router.get('/jobs', getJobs);
 router.get('/jobs/:id', getJobById);
 
 router.get('/clients-partners', getClientsPartners);
+
+router.post(
+  '/applications',
+  publicSubmitLimiter,
+  candidateUpload.fields([
+    { name: 'resume', maxCount: 1 },
+    { name: 'additionalDocument', maxCount: 1 },
+  ]),
+  candidateApplicationValidator,
+  submitApplication
+);
+router.get('/applications/status/:reference', trackApplicationStatus);
 
 router.post('/enquiries', publicSubmitLimiter, createEnquiryValidator, validateRequest, submitEnquiry);
 
